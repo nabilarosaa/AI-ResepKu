@@ -4,6 +4,10 @@ import cors from 'cors';
 import jwt from 'jsonwebtoken';
 import { z } from 'zod';
 import { buatDrafResep, normalizeResep } from './services/aiService.js';
+import pool from './config/database.js';
+import recipeRoutes from './routes/recipes.js';
+
+app.use('/api/recipes', recipeRoutes);
 
 const app = express();
 app.use(cors({ origin: process.env.FRONTEND_ORIGIN || 'http://localhost:5173' }));
@@ -68,5 +72,31 @@ app.use((err, _req, res, _next) => {
   res.status(500).json({ message: 'Terjadi kesalahan pada server.' });
 });
 
+app.get('/api/db-health', async (req, res) => {
+  try {
+    const result = await pool.query(
+      'SELECT NOW() AS waktu'
+    );
+
+    res.json({
+      status: 'connected',
+      database: 'Neon PostgreSQL',
+      time: result.rows[0].waktu
+    });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({
+      message: 'Koneksi database gagal'
+    });
+  }
+});
+
 const port = Number(process.env.PORT || 3001);
-app.listen(port, () => console.log(`ResepKu API berjalan di http://localhost:${port}`));
+
+if (process.env.NODE_ENV !== 'production') {
+  app.listen(port, () => {
+    console.log(`ResepKu API berjalan di http://localhost:${port}`);
+  });
+}
+
+export default app;
