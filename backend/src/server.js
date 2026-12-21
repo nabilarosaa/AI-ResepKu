@@ -27,7 +27,9 @@ app.use(cors({
   origin: frontendOrigin
 }));
 
-app.use(express.json({ limit: '20kb' }));
+app.use(express.json({
+  limit: '20kb'
+}));
 
 const loginSchema = z.object({
   email: z.string().email().max(120),
@@ -62,6 +64,7 @@ function authMiddleware(req, res, next) {
     };
 
     next();
+
   } catch {
     return res.status(401).json({
       message: 'Sesi tidak valid atau sudah kedaluwarsa. Silakan login kembali.'
@@ -70,7 +73,7 @@ function authMiddleware(req, res, next) {
 }
 
 app.get('/api/health', (_req, res) => {
-  res.json({
+  return res.json({
     status: 'ok',
     service: 'ResepKu API'
   });
@@ -164,7 +167,6 @@ app.post(
   '/api/ai/generate-recipe',
   authMiddleware,
   async (req, res) => {
-
     const parsed = aiInputSchema.safeParse(req.body);
 
     if (!parsed.success) {
@@ -224,7 +226,7 @@ app.get('/api/db-health', async (_req, res) => {
 app.use((err, _req, res, _next) => {
   console.error('Server error:', err.message);
 
-  res.status(500).json({
+  return res.status(500).json({
     message: 'Terjadi kesalahan pada server.'
   });
 });
